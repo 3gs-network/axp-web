@@ -19,11 +19,14 @@
  * leads."consentVersion" with every sign-up, so it must change whenever the
  * notice's wording does.
  *
- * NOT SET YET: the notice is being prepared by its owners. While this is null
- * the form still renders, but the server refuses registrations, because a
- * consent recorded against an unknown notice is not a consent.
+ * Set to null to close registration: the form still renders, but the server
+ * refuses sign-ups, because a consent recorded against an unknown notice is
+ * not a consent.
  */
-export const PRIVACY_NOTICE: { version: string; url: string } | null = null;
+export const PRIVACY_NOTICE: { version: string; url: string } | null = {
+  version: "0.1.0",
+  url: "https://axpafrica.com"
+};
 
 /**
  * utm_source / utm_campaign value (lower-case) -> lead source name.
