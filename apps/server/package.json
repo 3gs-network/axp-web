@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "build:node": "vite build --ssr _core/node-server.ts --outDir build/node",
     "dev": "tsx _core/dev-server.ts",
     "lint": "eslint ."
   },
@@ -12,11 +13,13 @@
     "@hono/node-server": "^1.13.8",
     "@repo/shared": "workspace:*",
     "hono": "^4.6.12",
+    "pg": "^8.23.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@types/node": "^22.5.5",
+    "@types/pg": "^8.23.1",
     "eslint": "^9.39.1",
     "globals": "^16.5.0",
     "tsx": "^4.19.1",
