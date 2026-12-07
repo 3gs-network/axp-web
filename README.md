@@ -114,9 +114,10 @@ TLS is always on for non-local hosts (the URL's `sslmode` is ignored). Set
 **Privacy notice version.** `PRIVACY_NOTICE` in
 `packages/shared/src/homeready.ts` holds the notice's URL and version string
 (for example `PN-2026-01`). The version is written to `"consentVersion"` with
-every lead, so change it whenever the notice's wording changes. It is currently
-`null` (the notice is not published yet). Until it is set, the form renders but
-registrations are refused.
+every lead, so change it whenever the notice's wording changes. The URL is
+currently a placeholder (`https://www.axpafrica.com/privacy`, version
+`PN-2026-01`) until the published notice is ready. While the constant is
+`null`, the form renders but registrations are refused.
 
 **Lead sources.** `"leadSource"` must match, ignoring case, an active lead
 source in the admin app's Settings → Leads, or the case gets no source. It
