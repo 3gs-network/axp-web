@@ -19,12 +19,13 @@
  * leads."consentVersion" with every sign-up, so it must change whenever the
  * notice's wording does.
  *
- * The URL is a placeholder until the published notice is ready. Replace it,
- * and bump `version`, when the real wording goes live.
+ * Set to null to close registration: the form still renders, but the server
+ * refuses sign-ups, because a consent recorded against an unknown notice is
+ * not a consent.
  */
 export const PRIVACY_NOTICE: { version: string; url: string } | null = {
-  version: "PN-2026-01",
-  url: "https://www.axpafrica.com/privacy"
+  version: "0.1.0",
+  url: "https://axpafrica.com"
 };
 
 /**
