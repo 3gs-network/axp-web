@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
+    "build:node": "vite build --ssr _core/node-server.ts --outDir build/node",
     "dev": "tsx _core/dev-server.ts",
     "lint": "eslint ."
   },

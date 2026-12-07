@@ -24,10 +24,14 @@ function isLocalHost(host: string) {
 
 export function poolConfig(connectionString: string, caCert = env.SUPABASE_DB_CA_CERT): pg.PoolConfig {
   const url = new URL(connectionString);
+  // An explicit sslmode=disable turns TLS off: for a database on a private
+  // network the traffic never leaves, e.g. the API container on the AXP server
+  // reaching the leads database over their shared Docker network.
+  const tlsDisabled = url.searchParams.get("sslmode") === "disable";
   for (const key of ["sslmode", "sslrootcert", "sslcert", "sslkey", "uselibpqcompat"]) {
     url.searchParams.delete(key);
   }
-  const ssl = isLocalHost(url.hostname)
+  const ssl = tlsDisabled || isLocalHost(url.hostname)
     ? false
     : caCert
       ? { ca: caCert.replace(/\\n/g, "\n"), rejectUnauthorized: true }

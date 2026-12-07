@@ -54,7 +54,7 @@ under `/api/*`, so there is nothing else to start.
 | `SENDBYTE_FROM` | server | Sender, e.g. `AXP HomeReady <homeready@axpafrica.com>`, on a domain verified in SendByte. |
 | `SUPABASE_DB_CA_CERT` | server, optional | PEM of the Supabase database CA (Database settings → SSL). Turns on certificate verification. |
 | `VITE_LISTINGS_API_BASE_URL` | browser | Listings feed base URL |
-| `VITE_API_BASE_URL` | browser, optional | Points the site at a different API origin. Leave unset in production. |
+| `VITE_API_BASE_URL` | browser, optional | Points the site at a different API origin. In production, `https://webapi.axpcrm.cloud` once the API runs on the AXP server (below); unset, the site uses its own Vercel Function. |
 
 Browser variables must start with `VITE_` and are public. Never put a secret in one.
 
@@ -151,6 +151,32 @@ HOMEREADY_TEST_PG_URL=postgres://postgres@127.0.0.1:55432/postgres pnpm test
 - `apps/client/vercel.json` rewrites `/api/*` to the function and everything else
   to `index.html`.
 - Set the server and browser variables above in the Vercel project.
+
+## API on the AXP server
+
+The API can also run as a container on the AXP server, next to the leads
+database, at `https://webapi.axpcrm.cloud`. The frontend stays on Vercel and
+calls it through `VITE_API_BASE_URL`; the server variables then live on the AXP
+server instead of in Vercel.
+
+- **Image.** `Dockerfile` bundles `apps/server` into one file
+  (`pnpm --filter server run build:node`, entry `_core/node-server.ts`) and ships
+  it on `node:24-alpine` with no `node_modules`. About 23 MB of RAM at idle; the
+  container is capped at 192 MB and the heap at 128 MB.
+- **Pipeline.** `.github/workflows/deploy-api.yml`, on pushes to `main` that touch
+  the API (or by hand): tests (with a Postgres service for the leads SQL), build
+  and push `ghcr.io/3gs-network/axp-web-api:<sha>`, then SSH to the server as
+  `web-deploy`, whose key can only run `deploy/server/deploy.sh deploy <sha>`. That
+  pulls, restarts, waits for `/api/health` to report the commit and rolls back to
+  the previous one if it does not.
+- **Server.** `/opt/axp-web-api/` holds `compose.yml` and `deploy.sh` (copies of
+  `deploy/server/`; `deploy.sh` is owned by root, so update it by hand) and `.env`
+  (see `deploy/server/env.example`). The container reaches the leads database
+  over the `axp-backoffice-postgres_net` Docker network (`sslmode=disable`: the
+  traffic never leaves the host) and Caddy reaches it over `axp-edge`.
+- **GitHub.** Environment `production`: secrets `DEPLOY_SSH_KEY`,
+  `DEPLOY_KNOWN_HOSTS`; variables `DEPLOY_HOST`, `DEPLOY_USER=web-deploy`,
+  `API_URL=https://webapi.axpcrm.cloud`.
 
 ## Checks
 
