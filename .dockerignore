@@ -1,0 +1,14 @@
+# Only the API is built into the image (see Dockerfile).
+**/node_modules
+**/dist
+**/build
+**/coverage
+**/.vite
+.git
+.github
+.env
+.env.*
+apps/client
+public
+docs
+deploy
