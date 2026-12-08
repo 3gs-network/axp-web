@@ -6,7 +6,7 @@ name: axp-web-api
 
 services:
   api:
-    image: ghcr.io/3gs-network/axp-web-api:${IMAGE_TAG:?set IMAGE_TAG}
+    image: ghcr.io/axpafrica-org/axp-web-api:${IMAGE_TAG:?set IMAGE_TAG}
     container_name: axp-web-api
     restart: unless-stopped
     env_file: .env
