@@ -165,7 +165,7 @@ server instead of in Vercel.
   container is capped at 192 MB and the heap at 128 MB.
 - **Pipeline.** `.github/workflows/deploy-api.yml`, on pushes to `main` that touch
   the API (or by hand): tests (with a Postgres service for the leads SQL), build
-  and push `ghcr.io/3gs-network/axp-web-api:<sha>`, then SSH to the server as
+  and push `ghcr.io/axpafrica-org/axp-web-api:<sha>`, then SSH to the server as
   `web-deploy`, whose key can only run `deploy/server/deploy.sh deploy <sha>`. That
   pulls, restarts, waits for `/api/health` to report the commit and rolls back to
   the previous one if it does not.

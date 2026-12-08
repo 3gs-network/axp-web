@@ -31,7 +31,7 @@ permissions:
 
 env:
   SHA: ${{ github.sha }}
-  IMAGE: ghcr.io/3gs-network/axp-web-api
+  IMAGE: ghcr.io/axpafrica-org/axp-web-api
 
 jobs:
   test:
