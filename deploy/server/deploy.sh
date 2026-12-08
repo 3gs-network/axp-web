@@ -19,8 +19,16 @@ REPO=ghcr.io/axpafrica-org/axp-web-api
 
 cmd="${SSH_ORIGINAL_COMMAND:-$*}"
 read -r action sha extra <<<"$cmd" || true
+
+# `check` prints the SHA-256 of the deploy files installed here. The workflow
+# compares them with the commit's copies and stops before deploying if they
+# differ: these root-owned copies are only ever updated by hand.
+if [[ "${action:-}" == check && -z "${sha:-}" ]]; then
+  cd "$APP_DIR" && sha256sum compose.yml deploy.sh
+  exit 0
+fi
 if [[ "${action:-}" != deploy || ! "${sha:-}" =~ ^[0-9a-f]{40}$ || -n "${extra:-}" ]]; then
-  echo "usage: deploy <40-char commit sha>" >&2
+  echo "usage: deploy <40-char commit sha> | check" >&2
   exit 2
 fi
 

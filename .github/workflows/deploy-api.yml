@@ -104,6 +104,29 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          sparse-checkout: deploy/server
+
+      # compose.yml and deploy.sh on the server are root-owned copies of
+      # deploy/server/, installed by hand (the deploy key cannot change them).
+      # Stop here if they differ from this commit's, instead of failing later
+      # at the image pull with a less clear error.
+      - name: Check the server's deploy files
+        env:
+          TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+        run: |
+          expected=$(cd deploy/server && sha256sum compose.yml deploy.sh)
+          actual=$(ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes "$TARGET" check </dev/null || true)
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::The server's compose.yml or deploy.sh differ from deploy/server/ in this commit. Install this commit's copies on the server, then re-run this job."
+            printf 'This commit:\n%s\nOn the server:\n%s\n' "$expected" "${actual:-(no answer: deploy.sh older than the check)}"
+            exit 1
+          fi
+          echo "Server deploy files match this commit."
+
       # The deploy key can only run deploy.sh on the server (forced command).
       # The token goes over stdin, only for pulling the image; it is never stored.
       - name: Deploy on the server
