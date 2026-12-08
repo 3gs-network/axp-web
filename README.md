@@ -174,6 +174,11 @@ server instead of in Vercel.
   (see `deploy/server/env.example`). The container reaches the leads database
   over the `axp-backoffice-postgres_net` Docker network (`sslmode=disable`: the
   traffic never leaves the host) and Caddy reaches it over `axp-edge`.
+- **Server deploy files.** Before deploying, the workflow compares the server's
+  `compose.yml` and `deploy.sh` with `deploy/server/` in the commit
+  (`deploy.sh check`) and stops with a clear error if they differ. When a change
+  touches `deploy/server/`, install the new copies on the server first (keep
+  backups, same owner and mode), then re-run the job.
 - **GitHub.** Environment `production`: secrets `DEPLOY_SSH_KEY`,
   `DEPLOY_KNOWN_HOSTS`; variables `DEPLOY_HOST`, `DEPLOY_USER=web-deploy`,
   `API_URL=https://webapi.axpcrm.cloud`.
