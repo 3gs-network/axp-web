@@ -6,8 +6,8 @@
 #   echo "$GITHUB_TOKEN" | ssh web-deploy@<server> deploy <40-char commit sha>
 # The token (stdin, optional) is used only to pull from ghcr.io and is never stored.
 # By hand on the server:  /opt/axp-web-api/deploy.sh deploy <sha> </dev/null
-# (pulls the image, or uses ghcr.io/3gs-network/axp-web-api:<sha> if it was
-# built locally: docker build -t ghcr.io/3gs-network/axp-web-api:<sha> .)
+# (pulls the image, or uses ghcr.io/axpafrica-org/axp-web-api:<sha> if it was
+# built locally: docker build -t ghcr.io/axpafrica-org/axp-web-api:<sha> .)
 #
 # Steps: pull the image, restart the API, wait until /api/health reports this
 # commit. If it never gets healthy, the previous commit is started again.
@@ -15,7 +15,7 @@ set -euo pipefail
 
 APP_DIR=/opt/axp-web-api
 STATE="$APP_DIR/state"
-REPO=ghcr.io/3gs-network/axp-web-api
+REPO=ghcr.io/axpafrica-org/axp-web-api
 
 cmd="${SSH_ORIGINAL_COMMAND:-$*}"
 read -r action sha extra <<<"$cmd" || true
